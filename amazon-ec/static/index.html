@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Akash Shop - 商品一覧</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="shop-header">
+        <div class="company-name">Akash Shop</div>
+    </header>
+
+    <!-- 会員登録・ログイン・ログアウト -->
+    <p>
+        <span id="auth-area"></span>
+        <a href="cart.html">カートを見る</a> |
+        <a href="orders.html">注文履歴を見る</a>
+    </p>
+
+    <!-- 商品一覧 -->
+    <h1>商品一覧</h1>
+
+    <!-- 商品名検索 -->
+    <div class="search-box">
+        <label for="search-input">商品名検索：</label>
+        <input type="text" id="search-input" placeholder="商品名を入力して絞り込み...">
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <div id="product-list">
+        <p>商品を読み込んでいます...</p>
+    </div>
+
+    <!-- 商品・検索・注文処理 -->
+    <script src="app.js"></script>
+
+    <!-- 顧客認証機能 -->
+    <script>
+        async function checkLogin() {
+            const area = document.getElementById("auth-area");
+
+            try {
+                const response = await fetch("/api/me");
+
+                if (response.ok) {
+                    const user = await response.json();
+
+                    area.textContent =
+                        user.username + " さん | ";
+
+                    const button =
+                        document.createElement("button");
+
+                    button.textContent = "ログアウト";
+                    button.addEventListener("click", logout);
+
+                    area.appendChild(button);
+                    area.append(" | ");
+
+                } else {
+                    area.innerHTML =
+                        '<a href="register.html">会員登録</a> | ' +
+                        '<a href="login.html">ログイン</a> | ';
+                }
+
+            } catch (error) {
+                area.textContent =
+                    "ログイン状態を確認できません | ";
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch("/api/logout", {
+                    method: "POST"
+                });
+
+                if (!response.ok) {
+                    throw new Error("ログアウト失敗");
+                }
+
+                alert("ログアウトしました");
+                location.reload();
+
+            } catch (error) {
+                alert("ログアウトできませんでした");
+            }
+        }
+
+        checkLogin();
+    </script>
+
+</body>
+</html>
